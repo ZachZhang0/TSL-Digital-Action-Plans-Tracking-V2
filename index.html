@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSL数字化项目行动计划跟踪系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div class="login-container" id="login-container">
+        <div class="login-form">
+            <div class="login-header">
+                <i class="fas fa-project-diagram"></i>
+                <h2>TSL数字化项目行动计划跟踪系统</h2>
+                <p>请登录以访问系统</p>
+            </div>
+            <div class="login-body">
+                <div class="form-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">密码</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="login-password" placeholder="请输入密码">
+                        <button type="button" class="password-toggle-btn" id="password-toggle-btn" title="显示/隐藏密码">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button class="btn-primary" id="login-btn">登录</button>
+                </div>
+                <div class="login-error" id="login-error" style="display:none"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用容器 -->
+    <div class="app-container" id="app-container" style="display:none">
+        <!-- 左侧导航栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-project-diagram"></i>
+                <span>TSL数字化项目行动计划跟踪系统</span>
+                <button class="toggle-sidebar-btn" id="toggle-sidebar-btn" title="收起侧边栏">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <!-- 项目列表标题 - 固定在顶部 -->
+            <div class="sidebar-section-header-fixed" id="projects-section-header">
+                <i class="fas fa-chevron-down" id="projects-section-icon"></i>
+                <span>项目列表</span>
+                <button class="add-btn" id="add-project-btn">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <!-- 可滚动区域 -->
+            <div class="sidebar-scrollable">
+                <ul class="project-list" id="project-list">
+                    <!-- 项目列表将通过JS动态生成 -->
+                </ul>
+            </div>
+            
+            <!-- 用户信息和权限管理 - 固定在底部 -->
+            <div class="sidebar-footer" id="user-section">
+                <div class="section-header" id="user-section-header">
+                    <i class="fas fa-user"></i>
+                    <span id="current-user"></span>
+                    <div class="user-actions">
+                        <button class="project-action-btn" id="manage-users-btn" title="管理用户" style="display:none">
+                            <i class="fas fa-users-cog"></i>
+                        </button>
+                        <button class="project-action-btn" id="logout-btn" title="退出登录">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 顶部工具栏 -->
+            <header class="toolbar">
+                <div class="breadcrumb" id="breadcrumb">
+                    <span class="breadcrumb-item" id="breadcrumb-project">选择项目</span>
+                    <span class="breadcrumb-separator" id="breadcrumb-separator" style="display:none">/</span>
+                    <span class="breadcrumb-item" id="breadcrumb-form" style="display:none">选择表单</span>
+                </div>
+                <div class="toolbar-actions">
+                    <button class="toolbar-btn" id="batch-delete-btn" style="display:none">
+                        <i class="fas fa-trash"></i> 批量删除
+                    </button>
+                    <button class="toolbar-btn" id="add-form-btn" style="display:none">
+                        <i class="fas fa-plus"></i> 新建表单
+                    </button>
+                    <button class="toolbar-btn" id="add-action-btn" style="display:none">
+                        <i class="fas fa-plus"></i> 新建行动计划
+                    </button>
+                    <button class="toolbar-btn" id="export-excel-btn-top" style="display:none">
+                        <i class="fas fa-file-excel"></i> 导出Excel
+                    </button>
+                    <button class="toolbar-btn" id="download-template-btn-top" style="display:none">
+                        <i class="fas fa-file-download"></i> 导入模板
+                    </button>
+                    <button class="toolbar-btn" id="import-data-btn-top" style="display:none">
+                        <i class="fas fa-upload"></i> 导入数据
+                    </button>
+                </div>
+            </header>
+
+            <!-- 行动计划表格 -->
+            <div class="table-container" id="table-container" style="display:none">
+                <table class="data-table" id="action-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px; text-align: center;" class="col-fixed-left col-fixed-left-1">
+                                <input type="checkbox" id="select-all">
+                            </th>
+                            <th style="width: 50px; text-align: left;" class="col-fixed-left col-fixed-left-2">操作</th>
+                            <th style="width: 60px; text-align: center;">
+                                <div class="table-header-content">
+                                    <span class="header-title">序号</span>
+                                </div>
+                            </th>
+                            <th style="width: 250px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="problem">问题描述</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="problem" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 250px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="suggestion">修改建议</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="suggestion" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 120px; text-align: center;">
+                                <div class="table-header-content" style="justify-content: center;">
+                                    <span class="header-title">图片</span>
+                                </div>
+                            </th>
+                            <th style="width: 100px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="priority">优先级</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="priority" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 120px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="owner">负责人</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="owner" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 120px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="planCompletionDate">计划完成日期</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="planCompletionDate" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 120px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="actualCompletionDate">实际完成日期</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="actualCompletionDate" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 100px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="status">状态</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="status" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                            <th style="width: 200px; text-align: left;">
+                                <div class="table-header-content">
+                                    <span class="header-title" data-sort="remark">备注</span>
+                                    <div class="header-actions">
+                                        <button class="header-action-btn" data-filter="remark" title="筛选">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- 行动计划将通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 项目总结页面 -->
+            <div class="project-summary" id="project-summary" style="display:none">
+                <div class="summary-header">
+                    <h2><i class="fas fa-chart-pie"></i> 项目数据概览</h2>
+                    <p class="summary-subtitle">实时统计项目下所有表单的关键数据指标</p>
+                </div>
+                <div class="summary-cards">
+                    <div class="summary-card total">
+                        <div class="card-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-value" id="summary-total">0</span>
+                            <span class="card-label">问题总数</span>
+                        </div>
+                        <div class="card-trend">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="summary-card completed">
+                        <div class="card-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-value" id="summary-completed">0</span>
+                            <span class="card-label">已完成</span>
+                        </div>
+                        <div class="card-percentage" id="summary-completed-percent">0%</div>
+                    </div>
+                    <div class="summary-card in-progress">
+                        <div class="card-icon">
+                            <i class="fas fa-spinner"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-value" id="summary-in-progress">0</span>
+                            <span class="card-label">进行中</span>
+                        </div>
+                        <div class="card-percentage" id="summary-in-progress-percent">0%</div>
+                    </div>
+                    <div class="summary-card pending">
+                        <div class="card-icon">
+                            <i class="fas fa-hourglass-start"></i>
+                        </div>
+                        <div class="card-content">
+                            <span class="card-value" id="summary-pending">0</span>
+                            <span class="card-label">未开始</span>
+                        </div>
+                        <div class="card-percentage" id="summary-pending-percent">0%</div>
+                    </div>
+                </div>
+                <div class="summary-charts">
+                    <div class="chart-container">
+                        <h3><i class="fas fa-chart-bar"></i> 状态分布</h3>
+                        <div class="chart-bar-wrapper">
+                            <div class="progress-bar">
+                                <div class="progress-segment completed" id="chart-completed-bar" style="width: 0%"></div>
+                                <div class="progress-segment in-progress" id="chart-in-progress-bar" style="width: 0%"></div>
+                                <div class="progress-segment pending" id="chart-pending-bar" style="width: 0%"></div>
+                            </div>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color completed"></span>
+                                    <span class="legend-label">已完成</span>
+                                    <span class="legend-value" id="legend-completed">0</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color in-progress"></span>
+                                    <span class="legend-label">进行中</span>
+                                    <span class="legend-value" id="legend-in-progress">0</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color pending"></span>
+                                    <span class="legend-label">未开始</span>
+                                    <span class="legend-value" id="legend-pending">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3><i class="fas fa-exclamation-triangle"></i> 优先级分布</h3>
+                        <div class="priority-stats" id="priority-stats">
+                            <div class="priority-item high">
+                                <span class="priority-label">高优先级</span>
+                                <span class="priority-count" id="priority-high">0</span>
+                            </div>
+                            <div class="priority-item medium">
+                                <span class="priority-label">中优先级</span>
+                                <span class="priority-count" id="priority-medium">0</span>
+                            </div>
+                            <div class="priority-item low">
+                                <span class="priority-label">低优先级</span>
+                                <span class="priority-count" id="priority-low">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="summary-forms">
+                    <h3><i class="fas fa-table"></i> 各表单统计</h3>
+                    <div class="forms-grid" id="forms-summary-grid">
+                        <!-- 动态生成各表单的统计卡片 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 空状态 -->
+            <div class="empty-state" id="empty-state">
+                <i class="fas fa-tasks"></i>
+                <h3>暂无行动计划</h3>
+                <p>选择一个项目和表单，开始添加行动计划</p>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats-bar" id="stats-bar" style="display:none">
+                <div class="stat-item" onclick="filterByStatus('all')" style="cursor: pointer;" title="点击筛选全部">
+                    <span class="stat-label">总数</span>
+                    <span class="stat-value clickable" id="total-count">0</span>
+                </div>
+                <div class="stat-item" onclick="filterByStatus('completed')" style="cursor: pointer;" title="点击筛选已完成">
+                    <span class="stat-label">已完成</span>
+                    <span class="stat-value clickable" id="completed-count">0</span>
+                </div>
+                <div class="stat-item" onclick="filterByStatus('in_progress')" style="cursor: pointer;" title="点击筛选进行中">
+                    <span class="stat-label">进行中</span>
+                    <span class="stat-value clickable" id="in-progress-count">0</span>
+                </div>
+                <div class="stat-item" onclick="filterByStatus('pending')" style="cursor: pointer;" title="点击筛选未开始">
+                    <span class="stat-label">未开始</span>
+                    <span class="stat-value clickable" id="pending-count">0</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 项目模态框 -->
+    <div class="modal" id="project-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="project-modal-title">新建项目</h2>
+                <button class="close-btn" id="close-project-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="project-name">项目名称</label>
+                    <input type="text" id="project-name" placeholder="请输入项目名称">
+                </div>
+                <div class="form-group">
+                    <label for="project-desc">项目描述</label>
+                    <textarea id="project-desc" placeholder="请输入项目描述"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-project-btn">取消</button>
+                <button class="btn-primary" id="save-project-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 表单模态框 -->
+    <div class="modal" id="form-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="form-modal-title">新建表单</h2>
+                <button class="close-btn" id="close-form-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="form-name">表单名称</label>
+                    <input type="text" id="form-name" placeholder="请输入表单名称">
+                </div>
+                <div class="form-group">
+                    <label for="form-desc">表单描述</label>
+                    <textarea id="form-desc" placeholder="请输入表单描述"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-form-btn">取消</button>
+                <button class="btn-primary" id="save-form-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 行动计划模态框 -->
+    <div class="modal" id="action-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="action-modal-title">新建行动计划</h2>
+                <button class="close-btn" id="close-action-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="action-owner">负责人</label>
+                        <input type="text" id="action-owner" placeholder="请输入负责人">
+                    </div>
+                    <div class="form-group">
+                        <label for="action-priority">优先级</label>
+                        <select id="action-priority">
+                            <option value="medium">中</option>
+                            <option value="high">高</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="action-plan-completion">计划完成日期</label>
+                        <input type="date" id="action-plan-completion">
+                    </div>
+                    <div class="form-group">
+                        <label for="action-actual-completion">实际完成日期</label>
+                        <input type="date" id="action-actual-completion">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="action-status">状态</label>
+                    <select id="action-status">
+                        <option value="pending">未开始</option>
+                        <option value="in_progress">进行中</option>
+                        <option value="completed">已完成</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="action-problem">问题描述</label>
+                    <textarea id="action-problem" placeholder="请输入问题描述"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="action-suggestion">修改建议</label>
+                    <textarea id="action-suggestion" placeholder="请输入修改建议"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="action-image">图片（支持多选）</label>
+                    <input type="file" id="action-image" accept="image/*" multiple>
+                    <div id="image-preview" style="margin-top: 10px; max-width: 200px; display: none;">
+                        <img src="" alt="预览" style="max-width: 100%;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="action-remark">备注</label>
+                    <textarea id="action-remark" placeholder="请输入备注"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-action-btn">取消</button>
+                <button class="btn-primary" id="save-action-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认模态框 -->
+    <div class="modal" id="confirm-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>确认操作</h2>
+                <button class="close-btn" id="close-confirm-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-confirm-btn">取消</button>
+                <button class="btn-danger" id="confirm-delete-btn">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div class="modal" id="image-preview-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>图片预览</h2>
+                <button class="close-btn" id="close-image-preview-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="image-preview-container">
+                    <img id="preview-image" src="" alt="图片预览">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="close-preview-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 筛选模态框 -->
+    <div class="modal" id="filter-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="filter-modal-title">筛选条件</h2>
+                <button class="close-btn" id="close-filter-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="filter-content">
+                    <!-- 筛选内容将通过JS动态生成 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="reset-filter-btn">重置</button>
+                <button class="btn-primary" id="apply-filter-btn">应用</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 日志模态框 -->
+    <div class="modal" id="log-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>操作日志</h2>
+                <button class="close-btn" id="close-log-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="log-container">
+                    <ul id="log-list">
+                        <!-- 日志将通过JS动态生成 -->
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="close-logs-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户管理模态框 -->
+    <div class="modal" id="user-management-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>用户管理</h2>
+                <button class="close-btn" id="close-user-management-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <button class="btn-primary" id="add-user-btn">新建用户</button>
+                    </div>
+                </div>
+                <div class="user-list" id="user-list">
+                    <!-- 用户列表将通过JS动态生成 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="close-user-management-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑用户模态框 -->
+    <div class="modal" id="edit-user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="edit-user-title">编辑用户</h2>
+                <button class="close-btn" id="close-edit-user-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-user-id">
+                <div class="form-group">
+                    <label for="edit-username">用户名</label>
+                    <input type="text" id="edit-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="edit-password">密码</label>
+                    <input type="password" id="edit-password" placeholder="请输入密码（留空表示不修改）">
+                </div>
+                <div class="form-group">
+                    <label for="edit-role">角色</label>
+                    <select id="edit-role">
+                        <option value="admin">管理员</option>
+                        <option value="client">客户</option>
+                        <option value="it">IT</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-edit-user-btn">取消</button>
+                <button class="btn-primary" id="save-user-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 引入外部库 -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <!-- 引入自定义脚本 -->
+    <script src="script.js"></script>
+    
+    <!-- 隐藏的文件输入框（用于导入数据） -->
+    <input type="file" id="import-file-input-top" accept=".xlsx,.json" style="display:none">
+</body>
+</html>

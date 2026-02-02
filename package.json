@@ -1,0 +1,22 @@
+{
+  "name": "action-tracker",
+  "version": "1.0.0",
+  "description": "TSL Digital Project Action Plan Tracking System",
+  "main": "api/supabase.js",
+  "scripts": {
+    "start": "node api/supabase.js",
+    "dev": "node api/supabase.js",
+    "build": "echo 'Building...'",
+    "vercel-build": "echo 'Vercel Build'"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "@supabase/supabase-js": "^2.39.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
